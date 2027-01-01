@@ -1,0 +1,1096 @@
+Aksh, I'd recommend building this as a real-time multiplayer, push-your-luck card game using Next.js and Firebase, with Google AI Studio as your development agent.
+
+Keep the risk-taking gameplay that makes Flip 7 fun, but give your web game its own name, visual identity, card designs and some distinct rules rather than making an exact digital replica.
+
+### Recommended UI direction
+
+![Schwimmen 31 | Projekt | PolarCo](https://images.openai.com/static-rsc-4/SMyI8aThu_Dv0FVBXf64oLUO0jpmJjWhaBmepux_qdMjwOaLdzrbL5RhEu23uN9yoMVro5tbARjDdwqqkgXKxMf6b_SDjemg1sH2r6LTCns5FS-McTPuXHZ-4QHiVj54kX-D0ObYb14DEDkhZPU-hoOLWFrlJ5L4o6edVb9yHHzZxGwTAHV2tYdA2m5T_HZO?purpose=fullsize)
+
+![Play Imposter Game Online | Host or Join Real-Time Deception Rooms](https://images.openai.com/static-rsc-4/EBmXx8IL7e_8aq7FkKagLbaiWYpF2_dOwwpTXUfYDpKM3ubESEcdinFb-NOWtcztbXE3ue4RGy7yRcbS5L_LS4XZ7EWqZLY_NzYmuN7FMlBCGfNLrYGXvZACfocpyMDWs_ZniDYBxcYTnWMTCPasjyZ45LjUek3AimXgEmL4_GEfBL_hDcA0wSQElrPYJdEu?purpose=fullsize)
+
+![Top 10 Online Games to Play with Friends (2025)<!-- --> | Guul Games](https://images.openai.com/static-rsc-4/otCMBVsn8uyagWvja-HFUjP6iHzNZG0PqgCytSLQjJe20ZZwW2yxJ9UREX4gVq_15NKDRb3445XfKG8wWTIrC95du72s_irykIRZ5__S1_Cw6iHzuQE3EGDpAxPuHWfpmEYmUOzMyuObyAEle4RVlPCM5K9G52e0ZEKqvbkJai6rqI3bwaVW5TDLU2G-qxVZ?purpose=fullsize)
+
+* Premium dark green and cream colour palette.
+
+* Clean, spacious playing area.
+
+* Large, readable cards.
+
+* Smooth card-flipping animations.
+
+* Mobile-first responsive design.
+
+* No unnecessary gradients, glassmorphism or clutter.
+
+### Master prompt for Google AI Studio
+
+Copy and paste the entire prompt below.
+
+# Project: Risk Relay — Real-Time Multiplayer Card Game
+
+Act as a senior full-stack software engineer, multiplayer game architect, UI/UX designer and game developer.
+
+Build a complete, production-ready, real-time multiplayer web-based card game called **Risk Relay**, inspired by push-your-luck card games, with an original visual identity and game rules.
+
+The game must support private multiplayer rooms for 2–7 players. Players must be able to create and join rooms using a short join code without downloading anything or creating an account.
+
+Do not build just a frontend prototype. Implement a functional multiplayer game with a real backend, synchronized game state, complete rule enforcement and responsive UI.
+
+## 1. Technology Stack
+
+Use the following technologies:
+
+- Next.js with App Router
+- React
+- TypeScript with strict mode
+- Tailwind CSS
+- Framer Motion for animations
+- Lucide React for icons
+- Firebase Anonymous Authentication
+- Cloud Firestore for real-time game state
+- Firebase Admin SDK for trusted backend operations
+- Zod for input validation
+- Zustand for local UI state, where necessary
+- Vitest for unit testing
+- Playwright for end-to-end testing
+
+Use a modular, scalable architecture.
+
+Do not use mock data or simulated multiplayer functionality in the finished application.
+
+## 2. Core Game Concept
+
+Risk Relay is a competitive multiplayer card game based on probability, risk-taking and strategic decision-making.
+
+Players draw cards to accumulate points. However, drawing a duplicate number causes a player to lose all unbanked points for the current round.
+
+On their turn, players must decide whether to:
+
+- DRAW: Receive another card and risk losing points.
+- BANK: Secure their current round score and stop playing for the remainder of the round.
+
+The game continues across multiple rounds until at least one player reaches the winning target of 150 points.
+
+The player with the highest cumulative score at the end of that round wins.
+
+Game information:
+
+- Minimum players: 2
+- Maximum players: 7
+- Default winning score: 150
+- Estimated duration: 10–20 minutes
+- Turn-based multiplayer
+- All revealed cards are publicly visible
+- Undrawn cards must remain hidden
+- No real-money gambling or wagering
+
+## 3. Card System
+
+Create original card artwork and a deck containing 84 cards.
+
+### Number Cards — 64 Cards
+
+| Number | Quantity |
+|---|---:|
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 3 |
+| 3 | 4 |
+| 4 | 5 |
+| 5 | 6 |
+| 6 | 7 |
+| 7 | 8 |
+| 8 | 9 |
+| 9 | 9 |
+| 10 | 10 |
+
+A number card's face value determines the points it contributes.
+
+Higher-value cards are generally more common, increasing the risk of drawing duplicates.
+
+The zero card:
+
+- Provides zero points.
+- Counts as a unique number.
+- Cannot be treated as an action card.
+
+Each physical card must contain a globally unique card ID, card category and value.
+
+### Modifier Cards — 8 Cards
+
+| Card | Quantity |
+|---|---:|
+| +3 | 2 |
+| +5 | 2 |
+| +8 | 2 |
+| +12 | 1 |
+| Double | 1 |
+
+Modifier cards increase the player's score but do not contribute toward the unique-number bonus.
+
+Multiple additive modifiers may accumulate.
+
+The Double card only multiplies the sum of number cards.
+
+Apply modifiers in this order:
+
+1. Calculate number card points.
+2. Apply the multiplier.
+3. Add additive modifiers.
+4. Add any completion bonus.
+
+Modifier cards cannot cause a bust.
+
+### Power Cards — 12 Cards
+
+Implement four power card types, with three copies of each.
+
+**Shield**
+
+- Protects against one duplicate number.
+- The duplicate number and Shield are discarded when activated.
+- The player remains active.
+- Each player may hold a maximum of one Shield.
+- Additional Shield cards are discarded and award two modifier points instead.
+
+**Pressure**
+
+- Select any other active player.
+- That player must draw two additional cards consecutively.
+- Those cards are resolved individually.
+- The forced sequence ends immediately if the player busts or achieves a completed collection.
+- If no other active player exists, apply the effect to the player who drew the card.
+
+**Lock**
+
+- Select an active player, including yourself.
+- That player immediately banks their current round score and becomes inactive.
+
+**Redirect**
+
+- Select another active player.
+- Transfer your next mandatory draw to that player.
+- The selected player must draw one card.
+- Their card affects their own score.
+- If there are no other active players, discard Redirect without applying its effect.
+
+Power cards do not directly contribute toward the unique-number count.
+
+All power cards must have distinct icons, names and colour treatments.
+
+## 4. Golden Collection Bonus
+
+If a player collects six distinct number cards in a single round:
+
+- Award that player an additional 20 points.
+- Automatically bank their round score.
+- Immediately end the round.
+- Award all other non-busted players their accumulated round points.
+- Prevent all further draws.
+
+Only unique number cards count.
+
+Power cards, Shield cards and modifier cards do not count toward this requirement.
+
+## 5. Detailed Gameplay Rules
+
+### Game Initialization
+
+When the host starts the game:
+
+1. Validate that the room has between 2 and 7 players.
+2. Lock the room against new player joins.
+3. Initialize all cumulative scores to zero.
+4. Create and securely shuffle the deck on the server.
+5. Randomly select the starting player.
+6. Set the round number to 1.
+7. Deal one number card from the shuffled deck to each player.
+8. Begin the first player's turn.
+
+Use an unbiased shuffle algorithm. Never generate or shuffle the multiplayer deck on an untrusted client.
+
+### Player Turn
+
+Only the current active player can perform regular gameplay actions.
+
+The player has two options:
+
+**DRAW**
+
+- Remove the next card from the server-side deck.
+- Resolve its effect.
+- Update the shared game state.
+- Advance to the next eligible player after all effects are resolved.
+
+**BANK**
+
+- Calculate the player's current round score.
+- Mark it as secured.
+- Change their status to BANKED.
+- Advance to the next active player.
+
+A banked player cannot receive additional regular draws or be targeted by power cards.
+
+### Drawing a Number Card
+
+When a number card is drawn:
+
+- Check whether the player's current collection already contains that number.
+- If it does not, add the card to their collection.
+- Recalculate the potential round score.
+- Check whether the player has achieved six unique numbers.
+
+If a duplicate is drawn:
+
+- Check whether the player holds a Shield.
+- If protected, consume the Shield and discard the duplicate.
+- Otherwise, mark the player as BUSTED.
+- Set their round score to zero.
+- Retain their revealed cards visually for the remainder of the round.
+- Advance to the next eligible player.
+
+Busting must never remove points earned during previous rounds.
+
+### Drawing a Modifier Card
+
+- Add it to the player's modifier collection.
+- Recalculate their potential score.
+- Continue normal turn progression.
+- Do not increment the unique-number counter.
+
+### Drawing a Power Card
+
+- Pause regular turn progression.
+- Resolve the mandatory power effect.
+- Display a target-selection modal if required.
+- Only allow valid active players to be selected.
+- Once all effects are resolved, resume the original turn sequence.
+
+Implement an action-resolution queue to handle nested power cards without losing the original turn order.
+
+During forced draws:
+
+- Resolve number cards and modifiers immediately.
+- Resolve Shield cards immediately.
+- Queue other power effects until the current forced sequence finishes.
+- Cancel outstanding forced draws assigned to a player who busts or becomes inactive.
+- Cancel every pending effect if the round ends.
+
+Prevent conflicting actions while a mandatory effect is unresolved.
+
+### Turn Progression
+
+Turns move clockwise according to the room's player order.
+
+Skip players who are:
+
+- Busted.
+- Banked.
+- Removed from the match.
+
+If only one active player remains, they may continue taking turns until they bank, bust or complete a collection.
+
+### End of Round
+
+End the current round when:
+
+- Every player becomes inactive.
+- A player completes six unique number cards.
+
+At round completion:
+
+1. Cancel pending turn timers and action effects.
+2. Calculate each player's final round score.
+3. Add the round score to their cumulative score exactly once.
+4. Display a round summary.
+5. Check the game's winning condition.
+6. If nobody has reached the target, start the next round after the summary.
+
+Maintain a round ID and scoring flag so duplicate requests cannot award points twice.
+
+### Next Round
+
+- Increment the round counter.
+- Clear all number cards, modifiers and protection cards.
+- Reset player statuses.
+- Move used cards to the discard pile.
+- Rotate the starting player.
+- Deal new starting number cards.
+- Continue gameplay.
+
+Do not reshuffle the entire deck automatically after every round.
+
+When additional cards are required and the deck runs out, shuffle the discard pile into a new deck.
+
+Cards still visible in the current round cannot be returned to the draw pile.
+
+If there are no available draw cards or eligible discard cards, end the round safely and bank all remaining active players' scores.
+
+### End of Game
+
+When one or more players reach the winning target:
+
+- Finish scoring the entire round.
+- Rank players by cumulative score.
+- Declare the highest-scoring player the winner.
+- If two players share the highest score, play another round to break the tie.
+- Display the final leaderboard and match statistics.
+- Allow the host to start a rematch using the existing room.
+
+## 6. Multiplayer Room System
+
+### Create Room
+
+A user should be able to:
+
+- Enter a display name.
+- Select a simple avatar.
+- Create a private room.
+- Receive a unique six-character alphanumeric join code.
+- Copy the room code.
+- Copy a shareable invitation URL.
+
+Example URL:
+
+`/join?code=K7M2XP`
+
+The creator becomes the room host.
+
+### Join Room
+
+Players must be able to:
+
+- Enter their name.
+- Select an avatar.
+- Enter a room code.
+- Join the corresponding room.
+
+Validate:
+
+- Room existence.
+- Room capacity.
+- Whether the match has already started.
+- Whether the player is already present.
+- Whether the room has expired.
+
+Room codes must be case-insensitive and avoid easily confused characters.
+
+Maximum capacity must be enforced through a server-side transaction, not just through the frontend.
+
+### Multiplayer Lobby
+
+Display:
+
+- Room code.
+- Share invitation button.
+- Current player count.
+- Up to seven player slots.
+- Player names and avatars.
+- Host indicator.
+- Ready indicators.
+- Connection status.
+- Start Game button.
+- Leave Room button.
+
+Only the host can:
+
+- Start a game.
+- Configure game settings.
+- Remove players before the game starts.
+- Start a rematch.
+
+The game can start only when there are at least two players and all non-host players are ready.
+
+### Game Settings
+
+Allow the host to configure:
+
+- Maximum players: 2–7.
+- Winning score: 100, 150 or 200.
+- Turn timer: 15, 30, 45 or 60 seconds.
+- Turn timer enabled or disabled.
+
+Default settings:
+
+- 7 maximum players.
+- 150 winning points.
+- 30-second turn timer.
+
+## 7. Real-Time Synchronization
+
+Use Firestore real-time listeners to synchronize public game state across all connected clients.
+
+All clients must see:
+
+- Current player's turn.
+- Revealed cards.
+- Current round number.
+- Player scores.
+- Protection and modifier cards.
+- Player statuses.
+- Power card effects.
+- Round completion.
+- Game winner.
+- Recent game events.
+
+Use server-authoritative gameplay.
+
+Clients must only submit requested actions. They must never be allowed to directly modify scores, card results, turn order or the deck.
+
+Every gameplay request must validate:
+
+- Authentication token.
+- Room membership.
+- Match status.
+- Player identity.
+- Current turn.
+- Pending power effects.
+- Expected game-state version.
+- Request uniqueness.
+
+Use Firestore transactions to prevent simultaneous requests, double draws, race conditions and duplicate scoring.
+
+## 8. Disconnection and Reconnection
+
+Implement persistent anonymous player identity.
+
+If a player refreshes their browser:
+
+- Automatically restore their room.
+- Restore their player identity.
+- Restore the complete current game state.
+- Do not create a duplicate player.
+
+If a player temporarily disconnects:
+
+- Mark them as disconnected.
+- Give them a 60-second reconnection window.
+- If their timer expires, automatically bank their available points and advance the turn.
+- Allow them to reconnect and participate in future rounds.
+
+If the host leaves:
+
+- Transfer host privileges to the next connected eligible player.
+
+Use server timestamps for authoritative timers.
+
+Implement race-safe timeout resolution, including a scheduled backend process or task queue. Do not depend solely on browser timers to advance turns.
+
+## 9. User Interface and Design System
+
+Build a simple but premium interface.
+
+Do not use an overly complicated dashboard design.
+
+The intended feeling is a modern tabletop card game combined with a polished multiplayer party-game experience.
+
+### Colour Palette
+
+- Main background: #102C26
+- Table surface: #193E34
+- Cream: #F5EBD6
+- Muted gold: #D9AE63
+- Success green: #72C69A
+- Danger red: #DA6969
+- Primary text: #FFFFFF
+- Secondary text: #9DAFA8
+
+### Typography
+
+- Use Outfit or Manrope for interface text.
+- Use bold display typography for game titles and card numbers.
+- Make numerical values readable at small sizes.
+- Maintain clear visual hierarchy.
+
+### Visual Style
+
+- Modern minimalist.
+- Subtle tabletop texture.
+- Rounded playing cards.
+- Original geometric card designs.
+- Soft shadows.
+- Restrained animations.
+- Consistent spacing.
+- Highly readable interface.
+
+Do not copy existing card game artwork, logos, illustrations or proprietary branding.
+
+Avoid:
+
+- Excessive gradients.
+- Glassmorphism everywhere.
+- Excessive neon effects.
+- Unnecessary badges.
+- Excessive explanatory text.
+- Generic AI-generated SaaS dashboard layouts.
+- Decorative elements that distract from gameplay.
+
+## 10. Required Screens
+
+### Home Page
+
+Create a clean landing page containing:
+
+- Game name and logo.
+- Small animated stack of cards.
+- Create Room button.
+- Join Room button.
+- How to Play button.
+
+Below the primary actions, briefly show how the game works.
+
+Do not require scrolling to access the main actions.
+
+### Create Room Screen
+
+Include:
+
+- Player name input.
+- Avatar selection.
+- Game settings.
+- Create Room button.
+
+### Join Room Screen
+
+Include:
+
+- Player name input.
+- Avatar selection.
+- Six-character room code input.
+- Join Game button.
+- Appropriate validation and error messages.
+
+### Lobby Screen
+
+Include:
+
+- Large room code.
+- Copy and share buttons.
+- Responsive grid of seven player slots.
+- Ready states.
+- Host controls.
+- Game settings.
+- Start Game button.
+
+### Game Screen
+
+This is the most important screen.
+
+Desktop layout:
+
+- Top bar: room code, round number, deck count and settings.
+- Left or upper section: compact player scoreboard.
+- Central section: draw pile and latest revealed card.
+- Opponent zones: each opponent's cards and current score.
+- Bottom section: local player's cards, modifiers and available protection.
+- Bottom controls: DRAW and BANK buttons.
+- Turn timer and current-turn indicator.
+
+Mobile layout:
+
+- Compact, horizontally scrollable opponent section.
+- Prominent central draw pile.
+- Local player's cards displayed clearly.
+- Fixed bottom action bar.
+- DRAW and BANK buttons accessible with one hand.
+- No horizontal overflow of the main page.
+- Avoid unnecessarily shrinking card values.
+
+Clearly distinguish:
+
+- Current player.
+- Active players.
+- Banked players.
+- Busted players.
+- Disconnected players.
+
+Show a six-slot collection progress indicator for the local player.
+
+Display the local player's unbanked round score prominently.
+
+### Power Card Modal
+
+When a power card requires targeting:
+
+- Display the card artwork.
+- Briefly explain its effect.
+- Show eligible players.
+- Disable invalid targets.
+- Require a valid choice before continuing the game.
+
+The modal must not accidentally select a target or allow duplicate submissions.
+
+### Round Summary Screen
+
+Show:
+
+- Round number.
+- Every player's earned points.
+- Previous cumulative score.
+- Updated cumulative score.
+- Busted players.
+- Completed collection bonus.
+- Countdown to the next round.
+
+Use animated score transitions.
+
+### Winner Screen
+
+Show:
+
+- Winner's name and avatar.
+- Final winning score.
+- Full leaderboard.
+- Number of rounds played.
+- Successful collections.
+- Total busts per player.
+- Rematch button.
+- Return to Home button.
+
+### Rules Screen
+
+Create an accessible rulebook explaining:
+
+- The basic draw-or-bank decisions.
+- Duplicate number rules.
+- Number, modifier and power cards.
+- Golden Collection bonus.
+- Scoring examples.
+- Round completion.
+- Multiplayer rules.
+
+Use visual card examples to teach the game quickly.
+
+## 11. Card Design System
+
+Create reusable components for every card type.
+
+Each card should include:
+
+- Unique card artwork.
+- Large number or recognizable power icon.
+- Small corner indicators.
+- Distinguishable category colours.
+- Consistent aspect ratio.
+- Clear accessibility labels.
+
+Create a custom card back using the Risk Relay branding and an original geometric pattern.
+
+Use original colour categories:
+
+- Low numbers: blue and teal.
+- Medium numbers: gold and orange.
+- High numbers: coral and crimson.
+- Modifiers: cream and gold.
+- Power cards: purple and indigo.
+
+Do not rely solely on colour to distinguish card categories.
+
+## 12. Animation System
+
+Implement lightweight animations using Framer Motion.
+
+Required animations:
+
+- Cards dealing from the deck.
+- Card flipping when revealed.
+- Cards entering a player's collection.
+- Subtle active-turn pulse.
+- Duplicate-card shake animation.
+- Shield activation.
+- Locked player's cards settling.
+- Score increment animations.
+- Golden Collection completion celebration.
+- Round transition.
+- Winner confetti.
+
+Animations must not block game-state updates or cause different clients to become inconsistent.
+
+Support the user's reduced-motion preference.
+
+## 13. Audio and Haptic Feedback
+
+Provide optional original sound effects for:
+
+- Card drawing.
+- Card flipping.
+- Button selection.
+- Duplicate/bust.
+- Shield activation.
+- Successful banking.
+- Round completion.
+- Winning.
+
+Include a mute toggle.
+
+Only use original or appropriately licensed audio.
+
+On supported mobile devices, optionally use subtle haptic feedback for major gameplay actions.
+
+## 14. Backend Architecture
+
+Use a modular architecture separating rendering, networking and game logic.
+
+Suggested structure:
+
+- `src/app/` — Next.js routes and layouts.
+- `src/components/ui/` — Reusable interface components.
+- `src/components/game/` — Game-specific components.
+- `src/components/lobby/` — Multiplayer lobby.
+- `src/lib/game/` — Pure game engine and rules.
+- `src/lib/firebase/` — Firebase initialization.
+- `src/lib/server/` — Trusted backend services.
+- `src/hooks/` — Real-time state subscriptions.
+- `src/stores/` — Local UI state.
+- `src/types/` — Shared TypeScript models.
+- `src/validators/` — Zod schemas.
+- `tests/` — Unit and integration tests.
+- `e2e/` — Multiplayer browser tests.
+
+All game logic must be independent of React components.
+
+Use a pure and testable game engine that accepts the current state and a validated action, then produces the updated state and relevant events.
+
+## 15. Database Schema
+
+Use Firestore collections with separation between public room state and protected server-only data.
+
+### Room Document
+
+Store:
+
+- Room ID.
+- Join code.
+- Host ID.
+- Room status.
+- Room settings.
+- Player IDs.
+- Creation timestamp.
+- Last activity timestamp.
+
+### Player Document
+
+Store:
+
+- Player ID.
+- Display name.
+- Avatar.
+- Player order.
+- Ready status.
+- Connection status.
+- Cumulative score.
+- Current round score.
+- Number cards.
+- Modifier cards.
+- Protection status.
+- Gameplay status.
+- Match statistics.
+
+### Public Game State
+
+Store:
+
+- Match ID.
+- Room ID.
+- Round number.
+- Round ID.
+- Current player ID.
+- Game phase.
+- Turn deadline.
+- Remaining deck count.
+- Publicly revealed cards.
+- Pending action information.
+- State version.
+- Winning target.
+- Winner ID.
+
+### Private Game State
+
+Store separately with server-only access:
+
+- Actual shuffled deck.
+- Draw order.
+- Discard pile.
+- Internal action-resolution queue.
+- Processed request IDs.
+- Internal scoring flags.
+
+Never expose the hidden deck contents or upcoming cards to any client.
+
+### Game Events
+
+Store append-only events containing:
+
+- Event ID.
+- Event type.
+- Acting player.
+- Target player, if applicable.
+- Revealed card, if applicable.
+- Round number.
+- Server timestamp.
+- State version.
+
+Use events for the activity feed, debugging and match statistics.
+
+## 16. API Requirements
+
+Implement authenticated endpoints or server functions for:
+
+- Create room.
+- Join room.
+- Leave room.
+- Update ready status.
+- Update room settings.
+- Remove lobby player.
+- Start game.
+- Draw card.
+- Bank points.
+- Select power card target.
+- Resolve expired turn.
+- Reconnect to room.
+- Start rematch.
+
+Return structured error responses and use appropriate HTTP status codes.
+
+Do not expose Firebase Admin credentials or service-account secrets.
+
+## 17. Game State Machine
+
+Implement explicit game phases:
+
+- LOBBY
+- INITIALIZING
+- PLAYER_TURN
+- RESOLVING_CARD
+- SELECTING_TARGET
+- FORCED_DRAW
+- ROUND_END
+- GAME_END
+
+Implement player states:
+
+- ACTIVE
+- BANKED
+- BUSTED
+
+Keep connection state separate from gameplay state.
+
+Validate every state transition.
+
+Never allow regular drawing while another player's turn, mandatory effect or round transition is in progress.
+
+## 18. Security Requirements
+
+Implement:
+
+- Firebase Anonymous Authentication.
+- Restrictive Firestore security rules.
+- Server-only deck management.
+- Server-side input validation.
+- Request rate limiting.
+- Idempotent gameplay actions.
+- Transaction-based updates.
+- Room membership authorization.
+- Host permission enforcement.
+- Sanitized player names.
+- Secure environment variables.
+- Inactive room cleanup.
+
+Players must not be able to cheat by modifying JavaScript variables, calling endpoints out of turn or directly changing Firestore documents.
+
+Do not trust client-generated card values, scores, timers or player statuses.
+
+## 19. Testing Requirements
+
+Write comprehensive automated tests covering:
+
+- Correct deck composition.
+- Deck shuffling.
+- Unique card IDs.
+- Number card scoring.
+- Duplicate detection.
+- Shield protection.
+- Extra Shield behavior.
+- Modifier stacking.
+- Multiplier calculation.
+- Power card targeting.
+- Forced draws.
+- Nested power cards.
+- Golden Collection bonus.
+- Banking.
+- Busting.
+- Round completion.
+- Score persistence.
+- Winning conditions.
+- Tie-breaking.
+- Turn rotation.
+- Deck exhaustion.
+- Joining invalid rooms.
+- Maximum seven-player capacity.
+- Concurrent join requests.
+- Unauthorized player actions.
+- Duplicate action requests.
+- Turn timeout.
+- Reconnection.
+- Host migration.
+- Rematches.
+
+Use multiple independent browser sessions in Playwright to simulate real multiplayer matches.
+
+Verify that actions from one browser are correctly reflected in all other connected browsers.
+
+Test mobile layouts at 360px, 390px and 430px widths and desktop layouts at 1280px and 1440px.
+
+## 20. Performance and Quality
+
+Ensure:
+
+- Fast initial loading.
+- Efficient real-time subscriptions.
+- Proper listener cleanup.
+- Minimal unnecessary re-rendering.
+- Accessible keyboard controls.
+- Responsive layouts.
+- Clear loading and error states.
+- No memory leaks.
+- No TypeScript errors.
+- No browser console errors.
+- No duplicate scoring caused by retries.
+- No stuck game states during nested card effects.
+
+Include an environment variable example file and detailed setup instructions.
+
+## 21. Development Execution Plan
+
+Implement the project in the following order:
+
+**Phase 1: Game Engine**
+
+Build the complete rule engine, deck system, scoring, effects and state machine. Write and pass unit tests.
+
+**Phase 2: Multiplayer Backend**
+
+Implement Firebase authentication, database schema, room management, trusted gameplay APIs and synchronized game state.
+
+**Phase 3: User Interface**
+
+Build the home page, room creation, joining, lobby, card components and responsive game screen.
+
+**Phase 4: Complete Gameplay**
+
+Connect every UI interaction to the real backend. Implement power cards, animations, scoreboards and match summaries.
+
+**Phase 5: Reliability**
+
+Implement reconnection, host migration, timers, race-condition prevention and secure database rules.
+
+**Phase 6: Testing and Deployment**
+
+Test complete matches with 2–7 players, fix discovered issues, verify production builds and document deployment.
+
+Do not stop after creating the initial UI.
+
+Do not leave essential features as TODO comments, placeholders or non-functional buttons.
+
+If Firebase credentials are unavailable, provide precise configuration instructions and clearly identify the missing setup rather than pretending multiplayer works.
+
+The final deliverable must be a fully functional, original multiplayer card game that friends can play together from different devices using a shared room code.
+
+### How the game screen should roughly look
+
+### RISK RELAY
+
+ROUND 03
+
+Om
+
+### 64
+
+4
+
+7
+
+Active
+
+Daksh
+
+### 82
+
+3
+
+8
+
+Banked
+
+Jainil
+
+### 47
+
+9
+
+9
+
+Busted
+
+YOUR TURN · 24s
+
+RISK RELAY
+
+### 8
+
+42 cards remaining
+
+Aksh · Total score
+
+### 96
+
+Round score
+
+### 24
+
+### 1
+
+### 6
+
+### 8
+
+### 9
+
+4 of 6 unique numbers collected
+
+DRAW CARD
+
+BANK 24
+
+Illustrative game interface concept. Not a connected multiplayer session.
+
+### Recommended backend architecture
+
+```mermaid
+flowchart TD
+    A[Next.js Web App] --> B[Firebase Authentication]
+    A --> C[Next.js Server API]
+    C --> D[Game Rules Engine]
+    D --> E[Firestore Transactions]
+    E --> F[Public Game State]
+    E --> G[Private Deck State]
+    F --> H[Real-time Listeners]
+    H --> I[All Connected Players]
+```
+
+### Estimated development timeline
+
+| Phase                    | Estimated time with AI assistance |
+| ------------------------ | --------------------------------- |
+| Game engine and rules    | 2–4 hours                         |
+| Multiplayer backend      | 3–5 hours                         |
+| UI and responsive design | 3–5 hours                         |
+| Gameplay integration     | 2–4 hours                         |
+| Animations and polish    | 2–3 hours                         |
+| Multiplayer testing      | 3–5 hours                         |
+| Deployment               | 1–2 hours                         |
+| Total                    | 16–28 hours                       |
+
+These are estimates for a working MVP, not a fully security-audited production release.
+
+My recommendation: Prioritize the game engine and multiplayer synchronization before polishing the UI. Creating beautiful cards is relatively easy; preventing seven players from getting inconsistent game states is the real engineering challenge.

@@ -1,0 +1,6 @@
+{
+  "name": "Risk Relay",
+  "description": "Real-time multiplayer push-your-luck card game with vintage Art Deco cards, private room codes, and strategic power cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

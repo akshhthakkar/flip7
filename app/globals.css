@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-outfit), "Outfit", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-oswald), "Oswald", system-ui, sans-serif;
+  --color-felt: #0B1F1B;
+  --color-felt-surface: #112924;
+  --color-felt-elevated: #17362F;
+  --color-cream: #F4EBDA;
+  --color-gold: #DFB464;
+  --color-success: #63C996;
+  --color-danger: #E36B6B;
+  --color-muted-ink: #8CA39B;
+}
+
+html,
+body {
+  background-color: #0B1F1B;
+  color: #F4EBDA;
+  overflow-x: hidden;
+}
+
+/* Deep pine baize tabletop with calm warm spotlight at center */
+.table-felt {
+  background-color: #0B1F1B;
+  background-image:
+    radial-gradient(ellipse 72% 58% at 50% 42%, rgba(26, 62, 53, 0.86) 0%, rgba(13, 35, 30, 0.96) 62%, rgba(7, 21, 18, 1) 100%);
+}
+
+.felt-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Tangible linen cardstock depth */
+.card-shadow {
+  box-shadow:
+    0 1px 0 rgba(255, 250, 238, 0.45) inset,
+    0 2px 0 rgba(16, 22, 20, 0.4),
+    0 8px 18px rgba(0, 0, 0, 0.36),
+    0 2px 5px rgba(0, 0, 0, 0.24);
+}
+
+.card-shadow-active {
+  box-shadow:
+    0 1px 0 rgba(255, 250, 238, 0.55) inset,
+    0 0 0 1.5px rgba(223, 180, 100, 0.85),
+    0 14px 28px rgba(0, 0, 0, 0.46),
+    0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes card-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1.5deg); }
+  40% { transform: translateX(6px) rotate(1.5deg); }
+  60% { transform: translateX(-4px) rotate(-0.8deg); }
+  80% { transform: translateX(4px) rotate(0.8deg); }
+}
+
+.animate-bust-shake {
+  animation: card-shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

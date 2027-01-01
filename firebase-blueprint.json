@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "A private multiplayer game room identified by a 6-character join code.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-HJ-NP-Z2-9]{6}$",
+          "description": "Six-character uppercase alphanumeric join code excluding ambiguous chars."
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the current room host."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["LOBBY", "PLAYING", "FINISHED"],
+          "description": "High-level room lifecycle status."
+        },
+        "maxPlayers": {
+          "type": "number",
+          "description": "Maximum allowed players between 2 and 7."
+        },
+        "winningScore": {
+          "type": "number",
+          "enum": [100, 150, 200],
+          "description": "Cumulative score target to win."
+        },
+        "turnTimerEnabled": {
+          "type": "boolean",
+          "description": "Whether the turn countdown timer is active."
+        },
+        "turnTimerSeconds": {
+          "type": "number",
+          "enum": [15, 30, 45, 60],
+          "description": "Duration in seconds for each turn."
+        },
+        "playerCount": {
+          "type": "number",
+          "description": "Current number of players seated in the room (1 to 7)."
+        },
+        "playerOrder": {
+          "type": "array",
+          "description": "Ordered list of player UIDs defining clockwise turn order (max 7)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest room mutation."
+        }
+      },
+      "required": [
+        "code",
+        "hostId",
+        "status",
+        "maxPlayers",
+        "winningScore",
+        "turnTimerEnabled",
+        "turnTimerSeconds",
+        "playerCount",
+        "playerOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "A seated player inside a room.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["compass", "crown", "spade", "flame", "anchor", "diamond", "star"]
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "cumulativeScore": {
+          "type": "number"
+        },
+        "roundScore": {
+          "type": "number"
+        },
+        "lastRoundEarned": {
+          "type": "number"
+        },
+        "extraShieldBonus": {
+          "type": "number"
+        },
+        "hasShield": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "BANKED", "BUSTED"]
+        },
+        "numberCards": {
+          "type": "array"
+        },
+        "modifierCards": {
+          "type": "array"
+        },
+        "goldenCollections": {
+          "type": "number"
+        },
+        "bustCount": {
+          "type": "number"
+        },
+        "shieldsUsed": {
+          "type": "number"
+        },
+        "lastSeenMs": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarId",
+        "ready",
+        "connected",
+        "cumulativeScore",
+        "roundScore",
+        "lastRoundEarned",
+        "extraShieldBonus",
+        "hasShield",
+        "status",
+        "numberCards",
+        "modifierCards",
+        "goldenCollections",
+        "bustCount",
+        "shieldsUsed",
+        "lastSeenMs",
+        "updatedAt"
+      ]
+    },
+    "PublicGameState": {
+      "title": "PublicGameState",
+      "description": "Synchronized public state of the current Risk Relay match.",
+      "type": "object",
+      "properties": {
+        "roundNumber": { "type": "number" },
+        "roundId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "startingPlayerIndex": { "type": "number" },
+        "currentPlayerId": { "type": "string", "maxLength": 128 },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "LOBBY",
+            "INITIALIZING",
+            "PLAYER_TURN",
+            "RESOLVING_CARD",
+            "SELECTING_TARGET",
+            "FORCED_DRAW",
+            "ROUND_END",
+            "GAME_END"
+          ]
+        },
+        "turnDeadlineMs": { "type": "number" },
+        "roundEndAtMs": { "type": "number" },
+        "deckCount": { "type": "number" },
+        "discardCount": { "type": "number" },
+        "version": { "type": "number" },
+        "winningScore": { "type": "number" },
+        "winnerId": { "type": "string", "maxLength": 128 },
+        "goldenWinnerId": { "type": "string", "maxLength": 128 },
+        "lastScoredRoundId": { "type": "string", "maxLength": 64 },
+        "isTiebreaker": { "type": "boolean" },
+        "latestCard": { "type": "object" },
+        "latestActorId": { "type": "string", "maxLength": 128 },
+        "pendingAction": { "type": "object" },
+        "forcedDraw": { "type": "object" },
+        "actionQueue": { "type": "array" },
+        "roundSummary": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roundNumber",
+        "roundId",
+        "startingPlayerIndex",
+        "currentPlayerId",
+        "phase",
+        "turnDeadlineMs",
+        "roundEndAtMs",
+        "deckCount",
+        "discardCount",
+        "version",
+        "winningScore",
+        "winnerId",
+        "goldenWinnerId",
+        "lastScoredRoundId",
+        "isTiebreaker",
+        "actionQueue",
+        "roundSummary",
+        "updatedAt"
+      ]
+    },
+    "DeckShoe": {
+      "title": "DeckShoe",
+      "description": "Protected deck order and discard pile used only inside atomic transactions.",
+      "type": "object",
+      "properties": {
+        "drawPile": { "type": "array" },
+        "discardPile": { "type": "array" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["drawPile", "discardPile", "version", "updatedAt"]
+    },
+    "GameEvent": {
+      "title": "GameEvent",
+      "description": "Append-only match activity log entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "PLAYER_JOINED",
+            "PLAYER_LEFT",
+            "GAME_STARTED",
+            "ROUND_STARTED",
+            "DRAW_NUMBER",
+            "DRAW_MODIFIER",
+            "DRAW_POWER",
+            "SHIELD_SAVED",
+            "EXTRA_SHIELD_BONUS",
+            "BUSTED",
+            "BANKED",
+            "POWER_RESOLVED",
+            "GOLDEN_COLLECTION",
+            "ROUND_ENDED",
+            "DECK_RESHUFFLED",
+            "TIMEOUT_BANKED",
+            "GAME_ENDED",
+            "REMATCH_STARTED"
+          ]
+        },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 24 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "cardLabel": { "type": "string", "maxLength": 32 },
+        "roundNumber": { "type": "number" },
+        "stateVersion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type",
+        "actorId",
+        "actorName",
+        "message",
+        "roundNumber",
+        "stateVersion",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Private multiplayer room metadata and settings."
+    },
+    "/rooms/{roomCode}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Seated players and their live round hands and scores."
+    },
+    "/rooms/{roomCode}/state/public": {
+      "schema": { "$ref": "#/entities/PublicGameState" },
+      "description": "Synchronized public game state document."
+    },
+    "/rooms/{roomCode}/deck/shoe": {
+      "schema": { "$ref": "#/entities/DeckShoe" },
+      "description": "Deck draw pile and discard pile mutated only in atomic transactions."
+    },
+    "/rooms/{roomCode}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/GameEvent" },
+      "description": "Append-only activity feed for the room."
+    }
+  }
+}
